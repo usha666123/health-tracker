@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Signup Page</title>
+  <style>
+    * {
+      margin: 5px;
+      padding: 3px;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #FFB6C1, #FF8C00); /* Soft aesthetic gradient background */
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .form-container {
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 40px;
+      border-radius: 8px;
+      width: 350px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 4px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #4CAF50;
+      color: white;
+      font-size: 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    p {
+      font-size: 14px;
+    }
+
+    a {
+      color: #4CAF50;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .welcome-container {
+      display: none;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 40px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    .welcome-container h2 {
+      margin-bottom: 20px;
+      font-size: 32px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .user-details {
+      background-color: #fff;
+      color: #333;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 30px 0;
+      font-size: 18px;
+    }
+
+    .home-button {
+      background-color: #4CAF50;
+      padding: 15px 25px;
+      font-size: 22px;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 20px;
+    }
+
+    .home-button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login or Signup Page -->
+  <div class="container" id="loginPage">
+    <div class="form-container">
+      <h2 id="formTitle">Login</h2>
+      <form id="form" onsubmit="return handleLogin()">
+        <div class="input-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" required>
+        </div>
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required>
+        </div>
+        <button type="submit">Login</button>
+        <p id="switchLink">Don't have an account? <a href="#" onclick="switchToSignup()">Sign up</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Signup Page -->
+  <div class="container" id="signupPage" style="display: none;">
+    <div class="form-container">
+      <h2 id="signupTitle">Sign Up</h2>
+      <form id="signupForm" onsubmit="return handleSignup()">
+        <div class="input-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" required>
+        </div>
+        <div class="input-group">
+          <label for="email">Email ID</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="input-group">
+          <label for="signupUsername">Username</label>
+          <input type="text" id="signupUsername" required>
+        </div>
+        <div class="input-group">
+          <label for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" required>
+        </div>
+        <button type="submit">Sign Up</button>
+        <p id="switchSignupLink">Already have an account? <a href="#" onclick="switchToLogin()">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Welcome Page (Visible after Login) -->
+  <div class="welcome-container" id="welcomePage">
+    <h2>Welcome to Health and Fitness Tracker</h2>
+    <p>Hi <strong id="userNameDisplay"></strong>, we're thrilled to have you here!</p>
+    <div class="user-details">
+      <p><strong>Username:</strong> <span id="userDetails"></span></p>
+      <p><strong>Your Points:</strong> <span id="userPoints"></span></p>
+    </div>
+  <!--  <button onclick="addPoints()">Add Points</button>-->
+    <a href="index2.html" class="home-button">Go to Home Page</a>
+    <a href="#" onclick="logout()" class="home-button">Logout</a>
+  </div>
+
+  <script>
+    // Check if the user is already logged in
+    window.onload = function() {
+      const username = localStorage.getItem('username');
+      if (username) {
+        // If logged in, show the welcome page directly
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('welcomePage').style.display = 'block';
+
+        // Display the username on the welcome page
+        document.getElementById('userNameDisplay').innerText = username;
+        document.getElementById('userDetails').innerText = username;
+
+        // Get points from localStorage for that specific user
+        const points = localStorage.getItem(username + '_points') || 0;
+        document.getElementById('userPoints').innerText = points;
+      } else {
+        // If not logged in, show the login page
+        document.getElementById('loginPage').style.display = 'block';
+        document.getElementById('welcomePage').style.display = 'none';
+      }
+    };
+
+    // Switch to signup page
+    function switchToSignup() {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('signupPage').style.display = 'block';
+      document.getElementById('formTitle').innerText = 'Sign Up';
+      document.getElementById('switchLink').innerHTML = 'Already have an account? <a href="#" onclick="switchToLogin()">Login</a>';
+    }
+
+    // Switch to login page
+    function switchToLogin() {
+      document.getElementById('signupPage').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'block';
+      document.getElementById('formTitle').innerText = 'Login';
+      document.getElementById('switchLink').innerHTML = 'Don\'t have an account? <a href="#" onclick="switchToSignup()">Sign up</a>';
+    }
+
+    // Handle login form submission
+    function handleLogin() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      const storedPassword = localStorage.getItem(username + '_password');
+      
+      if (username && password && storedPassword && password === storedPassword) {
+        // Store the username and initialize points to 0 if not present
+        localStorage.setItem('username', username);
+
+        // If no points exist for that username, initialize to 0
+        if (!localStorage.getItem(username + '_points')) {
+          localStorage.setItem(username + '_points', 0); // Initialize points to 0
+        }
+
+        // Hide the login form and show the welcome page
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('welcomePage').style.display = 'block';
+
+        // Display the username and points
+        document.getElementById('userNameDisplay').innerText = username;
+        document.getElementById('userDetails').innerText = username;
+        document.getElementById('userPoints').innerText = localStorage.getItem(username + '_points');
+
+        return false;
+      } else {
+        alert('Invalid username or password');
+        return false;
+      }
+    }
+
+    // Handle signup form submission
+    function handleSignup() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const username = document.getElementById('signupUsername').value;
+      const password = document.getElementById('signupPassword').value;
+
+      if (name && email && username && password) {
+        // Store the username, password, and points to 0 if not present
+        localStorage.setItem(username + '_password', password);
+        localStorage.setItem(username + '_points', 0); // Initialize points to 0
+
+        // Store the username
+        localStorage.setItem('username', username);
+
+        // Hide the signup form and show the welcome page
+        document.getElementById('signupPage').style.display = 'none';
+        document.getElementById('welcomePage').style.display = 'block';
+
+        // Display the username and points
+        document.getElementById('userNameDisplay').innerText = username;
+        document.getElementById('userDetails').innerText = username;
+        document.getElementById('userPoints').innerText = localStorage.getItem(username + '_points');
+
+        return false;
+      } else {
+        alert('Please fill in all fields.');
+        return false;
+      }
+    }
+
+    // Add points
+    function addPoints() {
+      const username = localStorage.getItem('username');
+      if (username) {
+        let points = parseInt(localStorage.getItem(username + '_points')) || 0;
+        points += 10;  // Add 10 points (or any value you prefer)
+        localStorage.setItem(username + '_points', points);
+        document.getElementById('userPoints').innerText = points;
+      }
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('username');
+      localStorage.removeItem('userPoints');
+      localStorage.removeItem('password');
+      window.location.reload();  // Reload to show the login page
+    }
+  </script>
+
+</body>
+</html>
